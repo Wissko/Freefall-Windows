@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.zip
+*.log
+*.wav
+*-LICENSE.TXT
+*-THIRD-PARTY-NOTICES.TXT
+__pycache__/

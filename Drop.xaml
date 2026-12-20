@@ -1,0 +1,8 @@
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="28" Height="28">
+ <Path Data="M3,3 L18.43,7.34 A9,9 0 1 1 7.34,18.43 Z" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round">
+ <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF8F61"/><GradientStop Color="#FF6233" Offset=".5"/><GradientStop Color="#E34A1C" Offset="1"/></LinearGradientBrush></Path.Fill>
+ <Path.Effect><DropShadowEffect Color="#FF6233" Opacity=".45" BlurRadius="6" Direction="270" ShadowDepth="4"/></Path.Effect>
+ </Path>
+ <Ellipse Canvas.Left="8" Canvas.Top="9.5" Width="9" Height="6" Fill="#59FFFFFF" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-45"/></Ellipse.RenderTransform></Ellipse>
+ <TextBlock Name="glyph" Width="18" Canvas.Left="7" Canvas.Top="8" TextAlignment="Center" FontWeight="Bold" Foreground="White" FontSize="11"/>
+</Canvas>
