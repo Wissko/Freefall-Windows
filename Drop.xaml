@@ -4,5 +4,6 @@
  <Path.Effect><DropShadowEffect Color="#FF6233" Opacity=".45" BlurRadius="6" Direction="270" ShadowDepth="4"/></Path.Effect>
  </Path>
  <Ellipse Canvas.Left="8" Canvas.Top="9.5" Width="9" Height="6" Fill="#59FFFFFF" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-45"/></Ellipse.RenderTransform></Ellipse>
+ <Path Name="voiceMark" Data="M12,15 L12,19 M16,12 L16,19 M20,16 L20,19" Stroke="White" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
  <TextBlock Name="glyph" Width="18" Canvas.Left="7" Canvas.Top="8" TextAlignment="Center" FontWeight="Bold" Foreground="White" FontSize="11"/>
 </Canvas>

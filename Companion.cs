@@ -40,8 +40,15 @@ partial class Companion : Window {
  Button Btn(string n){return (Button)panel.FindName(n);}
  [STAThread] static void Main(){
   var app=new Application();
+  using(var wake=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,"Local\\FreefallCompanionShow"))
   using(var mutex=new System.Threading.Mutex(false,"Local\\FreefallCompanionPrototype")){
-   if(mutex.WaitOne(0)) app.Run(new Companion());
+   bool first;
+   try{first=mutex.WaitOne(0);}catch(System.Threading.AbandonedMutexException){first=true;}
+   if(!first){wake.Set();return;}
+   var window=new Companion();
+   var waiter=System.Threading.ThreadPool.RegisterWaitForSingleObject(wake,
+    (s,t)=>window.Dispatcher.BeginInvoke(new Action(window.ShowPanel)),null,-1,false);
+   try{app.Run(window);}finally{waiter.Unregister(null);mutex.ReleaseMutex();}
   }
  }
  public Companion(){
@@ -56,19 +63,22 @@ partial class Companion : Window {
   Btn("demo").Click+=async(s,e)=>await Run(false);
   Btn("real").Click+=async(s,e)=>await Run(true);
   Loaded+=(s,e)=>{
+   if(overlay!=null)return;
    overlay=new Window{WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,
     ShowActivated=false,ShowInTaskbar=false,Topmost=true,Left=0,Top=0,Width=SystemParameters.PrimaryScreenWidth,
     Height=SystemParameters.PrimaryScreenHeight,Content=sky,ResizeMode=ResizeMode.NoResize,Owner=this};
    sky.Children.Add(drop); overlay.Show();
    var h=new WindowInteropHelper(overlay).Handle;
    SetWindowLong(h,-20,GetWindowLong(h,-20)|0x8000020); SetWindowDisplayAffinity(h,17);
+   SetupDesktop();
    held=GetAsyncKeyState(119+key.SelectedIndex)<0; timer.Tick+=(a,b)=>Tick(); timer.Start(); Tick(); Test();
   };
-  Closing+=(s,e)=>{timer.Stop();Stop();};
+  Closing+=(s,e)=>{timer.Stop();Stop();CloseDesktop();};
  }
  partial void Test();
  void State(string msg,string mark){
   status.Text=msg;glyph.Text=mark;
+  ((FrameworkElement)drop.FindName("voiceMark")).Visibility=mark==""?Visibility.Visible:Visibility.Hidden;
   var path=(System.Windows.Shapes.Path)((Canvas)drop).Children[0];
   if(normal==null) normal=path.Fill;
   path.Fill=mark=="!"?Brushes.Crimson:mark=="Ⅱ"?Brushes.Orange:normal;
@@ -91,11 +101,14 @@ partial class Companion : Window {
  }
  void Tick(){
   bool down=GetAsyncKeyState(27)<0;
-  if(down&&!esc) Escape();
+  if(down&&!esc&&(busy||IsActive)) Escape();
   esc=down;
   bool talk=GetAsyncKeyState(119+key.SelectedIndex)<0;
-  if(talk&&!held&&!busy&&IsActive) Listen();
-  if(!talk&&held&&speech!=null) Release();
+  if(talk&&!held&&!busy&&IsActive&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None) Listen();
+  if(speech!=null&&!transcribing){
+   if(!talk||(globalVoice&&!ModifiersDown())) Release();
+   else if(clock.ElapsedMilliseconds-openedAt>=30000)Stop();
+  }
   held=talk;
   if(!flying&&overlay.IsVisible){
    double b=Math.Sin(clock.Elapsed.TotalSeconds*3);
@@ -139,10 +152,11 @@ partial class Companion : Window {
   engine.LoadGrammar(new Grammar(builder));return engine;
  }
  void CloseMic(){
-  var engine=speech;speech=null;mic.Text="Micro fermé";
+  var engine=speech;speech=null;mic.Text="Micro fermé";globalVoice=false;transcribing=false;
   if(engine!=null){try{engine.RecognizeAsyncCancel();engine.Dispose();}catch{}}
  }
  void Listen(){
+  openedAt=clock.ElapsedMilliseconds;
   Lock(true);command.Text="";State("Écoute · Relâcher pour transcrire.","");
   try{
    var engine=speech=Engine();string text="";int utterances=0;
@@ -156,6 +170,7 @@ partial class Companion : Window {
   }catch{CloseMic();Lock(false);State("Micro ou reconnaissance fr-FR indisponible.","!");}
  }
  void Release(){
+  transcribing=true;
   try{speech.RecognizeAsyncStop();State("Transcription locale…","");}
   catch{Stop();}
  }

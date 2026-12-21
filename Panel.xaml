@@ -8,13 +8,23 @@
  <StackPanel>
  <DockPanel Name="header" Background="Transparent">
  <Button Name="quit" DockPanel.Dock="Right" Content="×" Padding="9,3" ToolTip="Quitter"/>
+ <Button Name="hide" DockPanel.Dock="Right" Content="−" Margin="0,0,5,0" Padding="9,3" ToolTip="Arrêter et masquer près de l’horloge" AutomationProperties.Name="Masquer Freefall"/>
  <TextBlock DockPanel.Dock="Right" Name="mic" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#5A606C" Text="Micro fermé"/>
  <TextBlock Margin="34,0,0,0" FontSize="19" FontWeight="Bold" Text="Freefall"/>
  </DockPanel>
  <Border Margin="0,16,0,10" CornerRadius="10" Background="#F2F3F5" Padding="11,12">
  <TextBox Name="command" FontSize="14" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" MaxLength="120" Text="Ouvre la Calculatrice et appuie sur sept"/>
  </Border>
- <DockPanel><ComboBox Name="key" Width="62" SelectedIndex="0"><ComboBoxItem>F8</ComboBoxItem><ComboBoxItem>F9</ComboBoxItem><ComboBoxItem>F10</ComboBoxItem></ComboBox><TextBlock Margin="10,0" VerticalAlignment="Center" Text="Maintenir pour parler en français" Foreground="#5A606C"/></DockPanel>
+ <Grid Margin="2,2,2,0">
+  <Grid.RowDefinitions><RowDefinition Height="27"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+  <TextBlock Text="Afficher le panneau" Foreground="#5A606C" VerticalAlignment="Center"/>
+  <TextBlock Name="openKeys" HorizontalAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center"/>
+  <TextBlock Name="voiceLabel" Grid.Row="1" Foreground="#5A606C" VerticalAlignment="Center"/>
+  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+   <TextBlock Name="voiceKeys" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="SemiBold"/>
+   <ComboBox Name="key" Width="56" SelectedIndex="0" AutomationProperties.Name="Touche vocale"><ComboBoxItem>F8</ComboBoxItem><ComboBoxItem>F9</ComboBoxItem><ComboBoxItem>F10</ComboBoxItem></ComboBox>
+  </StackPanel>
+ </Grid>
  <UniformGrid Columns="2" Margin="0,16,0,12">
  <Button Name="demo" Margin="0,0,4,0" Content="Démo animée"/>
  <Button Name="real" Margin="4,0,0,0" Content="Autoriser 1 appui" Foreground="White" Background="#BF3D11"/>

@@ -28,3 +28,48 @@ if ($offset -lt 0 -or [BitConverter]::ToUInt16($bytes,$pe+4) -ne 0xaa64){throw '
 [Text.Encoding]::ASCII.GetBytes('FreefallCompanion.dll').CopyTo($bytes,$offset)
 $bytes[$pe+92]=2
 [IO.File]::WriteAllBytes("$PSScriptRoot\FreefallCompanion.exe",$bytes)
+# Add the same icon to File Explorer and the taskbar without a separate resource compiler.
+if (-not ('Freefall.IconResource' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.IO;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+namespace Freefall {
+ public static class IconResource {
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  static extern IntPtr BeginUpdateResource(string file,bool clear);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  static extern bool UpdateResource(IntPtr file,IntPtr type,IntPtr name,ushort language,byte[] data,int size);
+  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+  static extern bool EndUpdateResource(IntPtr file,bool discard);
+  static void Put(IntPtr target,int type,int name,byte[] data) {
+   if(!UpdateResource(target,(IntPtr)type,(IntPtr)name,0,data,data.Length)) throw new Win32Exception();
+  }
+  public static void Apply(string file,string ico) {
+   byte[] input=File.ReadAllBytes(ico);
+   int count=BitConverter.ToUInt16(input,4);
+   byte[] group=new byte[6+14*count];
+   Array.Copy(input,group,6);
+   IntPtr handle=BeginUpdateResource(file,false);
+   if(handle==IntPtr.Zero) throw new Win32Exception();
+   bool done=false;
+   try {
+    for(int i=0;i<count;i++){
+     int pos=6+16*i;
+     byte[] frame=new byte[BitConverter.ToInt32(input,pos+8)];
+     Buffer.BlockCopy(input,BitConverter.ToInt32(input,pos+12),frame,0,frame.Length);
+     Buffer.BlockCopy(input,pos,group,6+14*i,12);
+     Buffer.BlockCopy(BitConverter.GetBytes((ushort)(i+1)),0,group,18+14*i,2);
+     Put(handle,3,i+1,frame);
+    }
+    Put(handle,14,1,group);done=true;
+   } finally {
+    if(!EndUpdateResource(handle,!done)) throw new Win32Exception();
+   }
+  }
+ }
+}
+"@
+}
+[Freefall.IconResource]::Apply("$PSScriptRoot\FreefallCompanion.exe","$PSScriptRoot\Freefall.ico")
