@@ -1,0 +1,55 @@
+name: Signaler un bug / Bug report
+description: Décrire une erreur reproductible du compagnon Windows.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vous pouvez répondre en français ou en anglais. English is welcome.
+        Ce ticket sera public. Utilisez des données fictives, sans audio, capture du bureau ni jeton.
+        Pour un problème de sécurité, utilisez le [signalement privé](https://github.com/Wissko/Freefall-Windows/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Environnement / Environment
+      description: Version ou commit de Freefall, version de Windows, architecture et échelle d’affichage si connues.
+      placeholder: Windows 11 ARM64, 150 %, commit…
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Partie concernée / Area
+      options:
+        - Installation ou compilation
+        - Interface, affichage ou raccourcis
+        - Microphone ou reconnaissance
+        - Applications, fenêtres ou boutons
+        - Calculatrice ou pont Freefall
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire / Steps to reproduce
+      description: Précisez l’application, la commande et le mode utilisé. Inutile de répéter une action risquée.
+      placeholder: |
+        1. Ouvrir le panneau.
+        2. Lancer la démo du 7.
+        3. Appuyer sur Arrêter pendant le vol.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Résultat observé / Actual result
+      description: Si une action réelle était prévue, précisez si elle a eu lieu et combien de fois.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu / Expected result
+    validations:
+      required: true

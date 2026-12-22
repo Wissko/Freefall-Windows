@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Signaler une vulnérabilité en privé / Private security report
+    url: https://github.com/Wissko/Freefall-Windows/security/advisories/new
+    about: Utilisez ce canal si le problème touche aux autorisations, à la confidentialité ou au contrôle du PC.
+  - name: Guide de contribution / Contribution guide
+    url: https://github.com/Wissko/Freefall-Windows/blob/main/CONTRIBUTING.md
+    about: Choisir un ticket, tester un changement et proposer une pull request.

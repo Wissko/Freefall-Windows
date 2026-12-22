@@ -1,0 +1,33 @@
+name: Proposer une amélioration / Feature request
+description: Suggérer une commande, une intégration ou une évolution de l’interface.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Français ou anglais au choix. English is welcome.
+        Utilisez des noms et des données fictifs. Ne joignez aucun enregistrement personnel.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Quel problème voulez-vous résoudre ? / What problem should this solve?
+      placeholder: Quand je travaille dans…, je voudrais…
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Exemple et résultat attendu / Example and expected result
+      description: Pour une commande vocale, proposez une phrase exacte et un moyen de vérifier le résultat.
+    validations:
+      required: true
+  - type: textarea
+    id: safeguards
+    attributes:
+      label: Limites et confirmations / Limits and confirmation
+      description: Dans quels cas Freefall devrait-il demander confirmation, s’arrêter ou refuser ?
+  - type: textarea
+    id: contribution
+    attributes:
+      label: Participation possible / How you could help
+      description: Facultatif. Vous pouvez proposer un test, une maquette, du code ou une relecture.

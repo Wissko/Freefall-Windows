@@ -4,6 +4,12 @@
 
 Compagnon vocal local pour Windows 11, adapté du [projet Freefall sous licence MIT](https://github.com/walidboulanouar/freefall). Cette version indépendante reprend la goutte animée de macOS. Elle reconnaît des phrases françaises, retrouve une application du menu Démarrer et peut agir sur les commandes que la fenêtre expose à Windows.
 
+**Envie de contribuer ?** [Choisir un premier ticket](https://github.com/Wissko/Freefall-Windows/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Envoyer une pull request](CONTRIBUTING.md) · [Signaler un bug ou proposer une idée](https://github.com/Wissko/Freefall-Windows/issues/new/choose)
+
+Les contributions en français et en anglais sont bienvenues. Sans PC ARM64, vous pouvez améliorer les guides, relire une PR ou proposer un correctif en précisant ce qui reste à tester.
+
+*English speakers are welcome. [Start contributing in English](CONTRIBUTING.md#english-quick-start).*
+
 <p align="center"><img src="preview.png" width="430" alt="Panneau avec microphone, applications, fenêtres et boutons accessibles"></p>
 
 ## Essayer

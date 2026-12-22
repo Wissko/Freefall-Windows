@@ -1,0 +1,57 @@
+name: Partager un test / Compatibility report
+description: Indiquer ce qui fonctionne ou bloque avec une application ou un écran.
+title: "[Compatibilité] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un test réussi est utile aussi. English reports are welcome.
+        Utilisez une fenêtre sans données personnelles et décrivez le résultat en texte.
+        N’envoyez aucun son, identifiant, contenu de document ou titre de fenêtre privé.
+  - type: input
+    id: target
+    attributes:
+      label: Application ou élément testé / Application or component
+      placeholder: Paint, version… ou panneau de Freefall
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Configuration / Setup
+      description: Version de Freefall, version de Windows, architecture, langue et échelle d’affichage si connues.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Méthode de test / Test method
+      multiple: true
+      options:
+        - Interface ou simulation
+        - Commande écrite
+        - Niveau du micro uniquement
+        - Voix de synthèse
+        - Voix humaine au micro
+        - Action dans une application réelle
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Bilan / Outcome
+      options:
+        - Fonctionne
+        - Fonctionne en partie
+        - Bloqué
+        - Résultat incertain
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Étapes et vérification / Steps and verification
+      description: Distinguez ce que Freefall a annoncé de ce que vous avez constaté dans l’application.
+      placeholder: Le panneau indiquait un zoom avant. Dans Paint, le zoom est passé de 100 % à 110 %.
+    validations:
+      required: true
