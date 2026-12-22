@@ -53,8 +53,8 @@ partial class Companion {
  void RegisterVoice(){
   if(voiceRegistered)UnregisterHotKey(windowHandle,TalkId);
   voiceRegistered=RegisterHotKey(windowHandle,TalkId,CtrlAltOnce,(uint)(119+key.SelectedIndex));
-  ((TextBlock)panel.FindName("voiceKeys")).Text=voiceRegistered?"Ctrl + Alt +":"Panneau actif uniquement";
-  ((TextBlock)panel.FindName("voiceLabel")).Text=voiceRegistered?"Maintenir pour parler":"Raccourci occupé";
+  ((TextBlock)panel.FindName("voiceKeys")).Text=voiceRegistered?"Ctrl + Alt +":"Panneau seul";
+  ((TextBlock)panel.FindName("voiceLabel")).Text=voiceRegistered?"Parler":"Indisponible";
  }
  IntPtr ReceiveShortcut(IntPtr h,int message,IntPtr id,IntPtr data,ref bool handled){
   if(message!=HotKeyMessage||disposed)return IntPtr.Zero;
@@ -75,6 +75,7 @@ partial class Companion {
  }
  void ShowPanel(){
   if(disposed||overlay==null)return;
+  CaptureTarget();
   if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;
   if(!IsVisible)Show();
   var area=SystemParameters.WorkArea;
@@ -93,7 +94,7 @@ partial class Companion {
   if(!busy){command.Focus();command.SelectAll();}
  }
  void HidePanel(){
-  if(busy)Stop();
+  pending=null;if(busy)Stop();
   timer.Stop();overlay.Hide();Hide();
  }
  void CloseDesktop(){

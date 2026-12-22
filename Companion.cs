@@ -36,7 +36,7 @@ partial class Companion : Window {
  long last=-1000;
  int generation;
  Process bridge;
- SpeechRecognitionEngine speech;
+
  Button Btn(string n){return (Button)panel.FindName(n);}
  [STAThread] static void Main(){
   var app=new Application();
@@ -53,15 +53,15 @@ partial class Companion : Window {
  }
  public Companion(){
   Title="Freefall · Windows"; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
-  AllowsTransparency=true; Background=Brushes.Transparent; Topmost=true; Width=390; SizeToContent=SizeToContent.Height;
-  Left=SystemParameters.WorkArea.Right-Width-24; Top=35; Content=panel;
+  AllowsTransparency=true; Background=Brushes.Transparent; Topmost=true; Width=430; SizeToContent=SizeToContent.Height;
+  Left=SystemParameters.WorkArea.Right-Width-24; Top=Math.Max(4,SystemParameters.WorkArea.Top+8); Content=panel;
   command=(TextBox)panel.FindName("command"); status=(TextBlock)panel.FindName("status");
   result=(TextBlock)panel.FindName("result"); mic=(TextBlock)panel.FindName("mic");
   glyph=(TextBlock)drop.FindName("glyph"); key=(ComboBox)panel.FindName("key");
   ((DockPanel)panel.FindName("header")).MouseLeftButtonDown+=(s,e)=>{if(!busy) DragMove();};
   Btn("quit").Click+=(s,e)=>Close(); Btn("stop").Click+=(s,e)=>Stop();
   Btn("demo").Click+=async(s,e)=>await Run(false);
-  Btn("real").Click+=async(s,e)=>await Run(true);
+  SetupActions();
   Loaded+=(s,e)=>{
    if(overlay!=null)return;
    overlay=new Window{WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,
@@ -85,14 +85,15 @@ partial class Companion : Window {
  }
  Brush normal;
  void Lock(bool value){
+  windows.IsEnabled=buttons.IsEnabled=devices.IsEnabled=programs.IsEnabled=Btn("scan").IsEnabled=Btn("meter").IsEnabled=!value;
   busy=value;command.IsEnabled=key.IsEnabled=Btn("real").IsEnabled=Btn("demo").IsEnabled=!value;
  }
  void Disconnect(){
   if(bridge!=null){try{bridge.StandardInput.Close();}catch{} bridge=null;}
  }
  void Stop(){
-  generation++; Disconnect(); CloseMic(); flying=false;ClearTrail();Lock(false);
-  State(sent?"Arrêt · Appui déjà transmis, vérifier l’écran.":"Arrêté · Aucune commande en attente.","Ⅱ");sent=false;
+  pending=null;generation++; Disconnect(); CloseMic(); flying=false;ClearTrail();Lock(false);
+  State(sent?"Arrêt · Action déjà transmise, vérifier l’écran.":"Arrêté · Aucune commande en attente.","Ⅱ");sent=false;
  }
  Point Home(){return overlay.PointFromScreen(panel.PointToScreen(new Point(18,16)));}
  void Place(Point p,double angle=0,double scale=1){
@@ -105,15 +106,18 @@ partial class Companion : Window {
   esc=down;
   bool talk=GetAsyncKeyState(119+key.SelectedIndex)<0;
   if(talk&&!held&&!busy&&IsActive&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None) Listen();
-  if(speech!=null&&!transcribing){
-   if(!talk||(globalVoice&&!ModifiersDown())) Release();
-   else if(clock.ElapsedMilliseconds-openedAt>=30000)Stop();
+  if(pending!=null&&clock.ElapsedMilliseconds>deadline){pending=null;if(!busy)State("Confirmation expirée. Redites votre commande.","Ⅱ");}
+  if(record!=null&&!transcribing){
+   level.Value=Math.Max(level.Value*.82,Math.Min(100,Math.Sqrt(record.Level()/32768.0)*160));
+   if(meterOnly){if(clock.ElapsedMilliseconds-openedAt>=3000)FinishLevel();}
+   else if(!byMouse&&(!talk||(globalVoice&&!ModifiersDown()))) Release();
+   else if(clock.ElapsedMilliseconds-openedAt>=15000)Release();
   }
   held=talk;
   if(!flying&&overlay.IsVisible){
    double b=Math.Sin(clock.Elapsed.TotalSeconds*3);
    Place(Home()+new Vector(0,-1.5*b),0,1+.035*b);
-   drop.Opacity=speech!=null?.75+.25*b:1;
+   drop.Opacity=record!=null?.75+.25*b:1;
   }
  }
  void Escape(){long now=clock.ElapsedMilliseconds;if(now-last<650){Stop();last=-1000;}else last=now;}
@@ -144,36 +148,6 @@ partial class Companion : Window {
   await Task.Delay(380);Check(id);
  }
  const string phrase="Ouvre la Calculatrice et appuie sur sept";
- static SpeechRecognitionEngine Engine(){
-  var fr=new CultureInfo("fr-FR");
-  var engine=new SpeechRecognitionEngine(fr);
-  var builder=new GrammarBuilder{Culture=fr};
-  builder.Append(new Choices(phrase,"Appuie sur sept","Annuler","Ouvre la calculatrice","Appuie sur six","Appuie sur huit"));
-  engine.LoadGrammar(new Grammar(builder));return engine;
- }
- void CloseMic(){
-  var engine=speech;speech=null;mic.Text="Micro fermé";globalVoice=false;transcribing=false;
-  if(engine!=null){try{engine.RecognizeAsyncCancel();engine.Dispose();}catch{}}
- }
- void Listen(){
-  openedAt=clock.ElapsedMilliseconds;
-  Lock(true);command.Text="";State("Écoute · Relâcher pour transcrire.","");
-  try{
-   var engine=speech=Engine();string text="";int utterances=0;
-   engine.SpeechRecognized+=(s,e)=>{text=++utterances==1&&e.Result.Confidence>=.65f?e.Result.Text:"";};
-   engine.SpeechRecognitionRejected+=(s,e)=>{utterances++;text="";};
-   engine.RecognizeCompleted+=(s,e)=>Dispatcher.BeginInvoke(new Action(()=>{
-    if(engine!=speech)return;if(e.Error!=null||e.Cancelled)text="";CloseMic();Lock(false);command.Text=text;
-    State(Valid(text)?"Transcription · Vérifiez puis autorisez l’appui.":"Demande annulée ou incertaine. Réessayez.",Valid(text)?"":"!");
-   }));
-   engine.SetInputToDefaultAudioDevice();mic.Text="● Micro ouvert";engine.RecognizeAsync(RecognizeMode.Multiple);
-  }catch{CloseMic();Lock(false);State("Micro ou reconnaissance fr-FR indisponible.","!");}
- }
- void Release(){
-  transcribing=true;
-  try{speech.RecognizeAsyncStop();State("Transcription locale…","");}
-  catch{Stop();}
- }
  static bool Valid(string s){return Regex.IsMatch(s.Trim(),@"^(ouvre la calculatrice et )?appuie sur (sept|7)[.!]?$",RegexOptions.IgnoreCase);}
  void Check(int id){if(id!=generation)throw new OperationCanceledException();}
  class Target{
@@ -193,7 +167,8 @@ partial class Companion : Window {
  }
  async Task Run(bool active){
   if(busy)return;
-  if(!Valid(command.Text)){State("Essayez « Appuie sur sept » ou la phrase complète.","!");return;}
+  pending=null;
+  if(active&&!Valid(command.Text)){State("Essayez « Appuie sur sept » ou la phrase complète.","!");return;}
   int id=++generation;Lock(true);sent=false;result.Text="—";
   try{
    if(!active){
@@ -238,5 +213,3 @@ partial class Companion : Window {
   finally{if(generation==id){Disconnect();flying=false;ClearTrail();Lock(false);}}
  }
 }
-
-

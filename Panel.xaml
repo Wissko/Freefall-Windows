@@ -1,4 +1,4 @@
-<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#FFFFFF" BorderBrush="#DFE1E6" BorderThickness="1" CornerRadius="18" Padding="20,16" TextElement.Foreground="#15171C" TextElement.FontSize="13">
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#FFFFFF" BorderBrush="#DFE1E6" BorderThickness="1" CornerRadius="18" Padding="18,13" TextElement.Foreground="#15171C" TextElement.FontSize="13">
  <Border.Resources>
  <Style TargetType="Button">
  <Setter Property="Background" Value="#F2F3F5"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="12,8"/><Setter Property="FontWeight" Value="SemiBold"/>
@@ -12,29 +12,60 @@
  <TextBlock DockPanel.Dock="Right" Name="mic" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="#5A606C" Text="Micro fermé"/>
  <TextBlock Margin="34,0,0,0" FontSize="19" FontWeight="Bold" Text="Freefall"/>
  </DockPanel>
- <Border Margin="0,16,0,10" CornerRadius="10" Background="#F2F3F5" Padding="11,12">
- <TextBox Name="command" FontSize="14" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" MaxLength="120" Text="Ouvre la Calculatrice et appuie sur sept"/>
+ <Border Margin="0,12,0,6" CornerRadius="10" Background="#F2F3F5" Padding="11,12">
+ <TextBox Name="command" FontSize="14" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" MaxLength="120" Text="Ouvre la calculatrice" MaxHeight="52" VerticalScrollBarVisibility="Auto"/>
  </Border>
- <Grid Margin="2,2,2,0">
-  <Grid.RowDefinitions><RowDefinition Height="27"/><RowDefinition Height="30"/></Grid.RowDefinitions>
-  <TextBlock Text="Afficher le panneau" Foreground="#5A606C" VerticalAlignment="Center"/>
-  <TextBlock Name="openKeys" HorizontalAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center"/>
-  <TextBlock Name="voiceLabel" Grid.Row="1" Foreground="#5A606C" VerticalAlignment="Center"/>
-  <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-   <TextBlock Name="voiceKeys" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="SemiBold"/>
-   <ComboBox Name="key" Width="56" SelectedIndex="0" AutomationProperties.Name="Touche vocale"><ComboBoxItem>F8</ComboBoxItem><ComboBoxItem>F9</ComboBoxItem><ComboBoxItem>F10</ComboBoxItem></ComboBox>
-  </StackPanel>
+ <Grid Margin="0,4,0,0">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Button Name="speak" Content="Maintenir pour parler" Padding="4,9" Background="#FFF0E8" Foreground="#A7340B" ToolTip="Garder le bouton enfoncé, puis relâcher"/>
+  <DockPanel Grid.Column="2">
+   <Button Name="meter" DockPanel.Dock="Right" Content="Test 3 s" FontSize="12" Padding="8,4" Margin="5,0,0,0" ToolTip="Mesure du niveau uniquement, sans transcription"/>
+   <ComboBox Name="devices" AutomationProperties.Name="Microphone" FontSize="12" VerticalContentAlignment="Center"/>
+  </DockPanel>
  </Grid>
- <UniformGrid Columns="2" Margin="0,16,0,12">
- <Button Name="demo" Margin="0,0,4,0" Content="Démo animée"/>
- <Button Name="real" Margin="4,0,0,0" Content="Autoriser 1 appui" Foreground="White" Background="#BF3D11"/>
+ <ProgressBar Name="level" Minimum="0" Maximum="100" Height="4" BorderThickness="0" Background="#F2F3F5" Foreground="#FA642D" Margin="0,7,0,4"/>
+ <DockPanel Margin="0,1,0,8">
+  <TextBlock Name="openKeys" VerticalAlignment="Center" FontWeight="SemiBold" ToolTip="Afficher ou masquer le panneau"/>
+  <ComboBox Name="key" DockPanel.Dock="Right" Width="55" SelectedIndex="0" AutomationProperties.Name="Touche vocale"><ComboBoxItem>F8</ComboBoxItem><ComboBoxItem>F9</ComboBoxItem><ComboBoxItem>F10</ComboBoxItem></ComboBox>
+  <TextBlock Name="voiceKeys" DockPanel.Dock="Right" Margin="5,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+  <TextBlock Name="voiceLabel" HorizontalAlignment="Right" FontSize="12" VerticalAlignment="Center" Foreground="#5A606C"/>
+ </DockPanel>
+ <Border Background="#F4F5F8" CornerRadius="12" Padding="12,10">
+  <StackPanel>
+   <DockPanel Margin="0,0,0,7">
+    <TextBlock Text="APPLICATIONS" VerticalAlignment="Center" Width="106" FontWeight="SemiBold" FontSize="11" Foreground="#5A606C"/>
+    <Grid>
+     <ComboBox Name="programs" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="Applications à ouvrir" MaxDropDownHeight="260"/>
+     <TextBlock Name="catalog" IsHitTestVisible="False" VerticalAlignment="Center" Margin="8,0" Foreground="#555963">
+      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Hidden"/><Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=programs}" Value="-1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+     </TextBlock>
+    </Grid>
+   </DockPanel>
+   <DockPanel Margin="0,0,0,7">
+    <TextBlock Text="FENÊTRE CIBLE" VerticalAlignment="Center" Width="106" FontWeight="SemiBold" FontSize="11" Foreground="#5A606C"/>
+    <Grid>
+     <ComboBox Name="windows" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="Fenêtres ouvertes" MaxDropDownHeight="230"/>
+     <TextBlock Text="Choisir une fenêtre" IsHitTestVisible="False" VerticalAlignment="Center" Margin="8,0" Foreground="#555963">
+      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Hidden"/><Style.Triggers><DataTrigger Binding="{Binding SelectedIndex, ElementName=windows}" Value="-1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+     </TextBlock>
+    </Grid>
+   </DockPanel>
+   <DockPanel>
+    <Button Name="scan" Content="Lire les boutons" FontSize="12" Padding="4,6" Background="White" Width="100" Margin="0,0,6,0" ToolTip="Lire les noms des commandes accessibles dans la fenêtre cible"/>
+    <ComboBox Name="buttons" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="Boutons visibles" MaxDropDownHeight="220"/>
+   </DockPanel>
+  </StackPanel>
+ </Border>
+ <UniformGrid Columns="2" Margin="0,10,0,8">
+  <Button Name="demo" Margin="0,0,4,0" Content="Démo du 7"/>
+  <Button Name="real" Margin="4,0,0,0" Content="Autoriser l’action" Foreground="White" Background="#BF3D11"/>
  </UniformGrid>
- <Border Background="#F4F5F8" CornerRadius="12" Padding="14">
- <StackPanel>
- <DockPanel><TextBlock Text="CALCULATRICE" FontSize="11" Foreground="#5A606C" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock Name="result" FontSize="24" FontWeight="SemiBold" TextAlignment="Right" Text="—"/></DockPanel>
- <UniformGrid Columns="3" Margin="0,8,0,0"><Border Name="seven" Background="White" CornerRadius="7" Padding="8"><TextBlock Text="7" TextAlignment="Center" FontWeight="Bold"/></Border><TextBlock Text="8" HorizontalAlignment="Center" VerticalAlignment="Center"/><TextBlock Text="9" HorizontalAlignment="Center" VerticalAlignment="Center"/></UniformGrid>
- <TextBlock Name="status" Margin="0,12,0,0" MinHeight="38" TextWrapping="Wrap" Text="Prêt · La démo reste dans ce panneau. L’appui réel cible uniquement la Calculatrice."/>
- </StackPanel></Border>
- <DockPanel Margin="0,14,0,0"><Button Name="stop" Content="■   Arrêter" Foreground="#B92047" Background="#FFF0F4" DockPanel.Dock="Right"/><TextBlock VerticalAlignment="Center" Foreground="#5A606C" Text="Local    ·    Échap × 2 pour arrêter"/></DockPanel>
+ <DockPanel Margin="0,2,0,0">
+  <Border Name="seven" DockPanel.Dock="Right" Background="#FFF2EB" CornerRadius="9" Width="40" Height="38" Margin="8,0,0,0" ToolTip="Touche simulée de la démo">
+   <TextBlock Text="7" Foreground="#A7340B" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18"/>
+  </Border>
+  <TextBlock Name="result" DockPanel.Dock="Right" FontSize="18" VerticalAlignment="Center" FontWeight="Bold"/>
+  <TextBlock Name="status" MinHeight="52" MaxHeight="68" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Text="Dites « Ouvre la calculatrice » ou sélectionnez une fenêtre pour en lire les boutons."/>
+ </DockPanel> <DockPanel Margin="0,6,0,0"><Button Name="stop" Content="■   Arrêter" Foreground="#B92047" Background="#FFF0F4" DockPanel.Dock="Right"/><TextBlock VerticalAlignment="Center" Foreground="#5A606C" Text="Local    ·    Échap × 2 pour arrêter"/></DockPanel>
  </StackPanel>
 </Border>
